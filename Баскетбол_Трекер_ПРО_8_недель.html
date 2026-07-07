@@ -1,0 +1,58 @@
+<!doctype html><html lang='ru'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Basketball Return</title>
+<style>
+body{font-family:Arial;background:#111;color:#eee;max-width:760px;margin:auto;padding:16px}
+.card{background:#1d1d1d;border-radius:12px;padding:12px;margin:10px 0}
+summary{font-size:20px;font-weight:bold}
+label{display:block;padding:6px 0}
+progress{width:100%;height:22px}
+small{color:#bbb}
+</style>
+<h2>🏀 Возвращение в баскетбол — 8 недель</h2>
+<progress id='pr' max='100'></progress><div id='txt'></div>
+<div class='card'><b>Еженедельный контроль</b><br>
+Вес <input id=w type=number style='width:70px'> кг
+Пульс <input id=hr type=number style='width:60px'> 
+Сон <input id=s type=number style='width:60px'> ч
+<button onclick='saveMeta()'>Сохранить</button></div>
+<div id='weeks'></div>
+<script>
+const plan=[
+["Пн","Разминка","Игра","30 бросков","10 штрафных","Заминка"],
+["Вт","15 мин легкий бег","Низкий дриблинг П","Л","Попеременно","Кроссовер","Between","Behind","50 штрафных"],
+["Ср","Разминка","10 кругов: спринт+возврат+lay-up справа+слева","30 трехочковых","20 штрафных"],
+["Чт","3 круга силовой","Защитные шаги","5 ускорений","30 бросков после ведения"],
+["Пт","50 из-под кольца","50 средних","50 после ведения","50 после кроссовера","50 трехочковых","50 штрафных"],
+["Сб","Комбинации с мячом 30 мин","10 спринтов","Игра 3x3 (если есть)"],
+["Вс","Отдых","Растяжка"]
+];
+const mods=["Недели 1-2","Недели 3-4: быстрее","Недели 5-6: меньше отдыха","Недели 7-8: игровой темп"];
+let total=0;
+for(let wk=1;wk<=8;wk++){
+ let d=document.createElement('details');d.className='card';if(wk==1)d.open=true;
+ let phase=wk<=2?mods[0]:wk<=4?mods[1]:wk<=6?mods[2]:mods[3];
+ d.innerHTML=`<summary>Неделя ${wk}</summary><small>${phase}</small>`;
+ plan.forEach(day=>{
+   d.innerHTML+=`<h4>${day[0]}</h4>`;
+   day.slice(1).forEach((t,i)=>{
+    total++;
+    let id=`${wk}_${day[0]}_${i}`;
+    let c=localStorage.getItem(id)=="1"?"checked":"";
+    d.innerHTML+=`<label><input ${c} id='${id}' type='checkbox'> ${t}</label>`;
+   });
+ });
+ weeks.appendChild(d);
+}
+function upd(){
+ let done=0;
+ document.querySelectorAll("input[type=checkbox]").forEach(x=>{
+   if(x.checked)done++;
+   x.onchange=()=>{localStorage.setItem(x.id,x.checked?"1":"0");upd();}
+ });
+ pr.value=done/total*100;
+ txt.innerText=`Прогресс: ${done}/${total} (${Math.round(done/total*100)}%)`;
+ w.value=localStorage.w||"";hr.value=localStorage.hr||"";s.value=localStorage.s||"";
+}
+function saveMeta(){localStorage.w=w.value;localStorage.hr=hr.value;localStorage.s=s.value;alert("Сохранено");}
+upd();
+</script>
